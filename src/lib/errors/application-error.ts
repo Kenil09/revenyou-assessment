@@ -5,6 +5,8 @@
 export const applicationErrorCodes = [
   "INVALID_INPUT",
   "UNAUTHENTICATED",
+  "INVALID_CREDENTIALS",
+  "ACCOUNT_HAS_NO_WORKSPACE",
   "FORBIDDEN",
   "ITEM_NOT_FOUND",
   "SOURCE_TEXT_EMPTY",
@@ -25,7 +27,10 @@ export type ApplicationErrorCode = (typeof applicationErrorCodes)[number];
 
 const defaultMessagesByCode: Record<ApplicationErrorCode, string> = {
   INVALID_INPUT: "The request is not valid.",
-  UNAUTHENTICATED: "Sign in with a demo identity to continue.",
+  UNAUTHENTICATED: "Sign in to continue.",
+  INVALID_CREDENTIALS: "The email or password is incorrect.",
+  ACCOUNT_HAS_NO_WORKSPACE:
+    "This account isn't in a workspace yet. Add it to workspace_memberships with a role, then sign in again.",
   FORBIDDEN: "Your role does not allow this action.",
   ITEM_NOT_FOUND: "This invoice does not exist or is not visible to you.",
   SOURCE_TEXT_EMPTY: "The invoice text is empty.",

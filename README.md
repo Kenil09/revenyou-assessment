@@ -52,7 +52,9 @@ The app starts in **fixture mode**, which needs no API key. See
 
 ## Demo accounts
 
-Go to `/login` and pick an account. You can switch between them at any time from the header.
+Go to `/login`. The **Quick login** cards sign you in as a demo account with one click, and
+you can switch accounts at any time from the header. Below them is a normal **email and
+password** form.
 
 | Account | Workspace | Role | Can do |
 | --- | --- | --- | --- |
@@ -63,6 +65,29 @@ Go to `/login` and pick an account. You can switch between them at any time from
 
 The emails are `north.member@demo.test`, `north.reviewer@demo.test` and so on, all with the
 password `demo-password`. These are local demo accounts only.
+
+### Creating your own account
+
+You can add accounts of your own in Supabase Studio (http://127.0.0.1:55323) and sign in with
+the email form:
+
+1. Go to **Authentication → Users → Add user**. Enter an email and password, and tick
+   **Auto Confirm User**. A profile is created for the account automatically.
+2. Give the account a workspace and role. In the **SQL Editor**, run:
+
+   ```sql
+   insert into public.workspace_memberships (user_id, workspace_id, workspace_role)
+   select id, '10000000-0000-4000-8000-000000000001', 'reviewer'  -- North Workshop
+   from auth.users
+   where email = 'you@example.com';
+   ```
+
+   Use `10000000-0000-4000-8000-000000000002` for South Workshop, and `member` or `reviewer`
+   for the role.
+3. Sign in on `/login` with the email form.
+
+Until step 2 is done, signing in shows "This account isn't in a workspace yet". The account
+can't see anything until someone decides where it belongs.
 
 Members only submit and reviewers only review, so nobody approves their own invoice. Nobody can
 see or touch another workspace's invoices. This is checked on the server for every request, and
@@ -207,7 +232,7 @@ browser run may ask you to install Chromium with `pnpm exec playwright install c
 add their own invoices to the local database, so run `pnpm db:reset` afterwards if you want a
 clean demo.
 
-**Latest results:** all 95 unit and integration tests pass, all 4 browser runs pass (two
+**Latest results:** all 99 unit and integration tests pass, all 6 browser runs pass (three
 journeys, each at desktop and phone width), and type checking and linting report no issues.
 
 What the tests cover:
@@ -224,6 +249,8 @@ What the tests cover:
 - **Repeated decisions.** Repeating a decision returns the saved result without recording it
   twice. Conflicting or out-of-date decisions are refused, and so are two approvals sent at the
   same moment.
+- **Sign-in.** Quick login and email sign-in both work. Wrong passwords are refused, and an
+  account created outside the app can't sign in until it's given a workspace.
 - **Timing.** Nothing can be decided while extraction is still running, and an extraction that
   finishes after the decision is recorded without changing it.
 - **Instructions in the invoice.** They have no effect on status or permissions.
@@ -267,13 +294,12 @@ A few decisions worth knowing about:
 
 ## Limitations
 
-- **Live mode was tested with only two invoices.** Models vary. One guessed an ambiguous date
-  rather than leaving it empty; the app flags this kind of mismatch but doesn't block it.
 - **Extraction runs during the submit request**, with a 20-second timeout and no background
   queue. If the server stopped mid-request, the invoice would stay *Submitted*, with decisions on
   hold, until a reviewer retried the extraction.
-- **Sign-in is a demo account switch**, not real authentication, and each user belongs to
-  exactly one workspace.
+- **There's no sign-up or onboarding.** New users, workspaces and memberships are created by
+  hand in Supabase Studio (see [Creating your own account](#creating-your-own-account)), and
+  each user belongs to one workspace.
 - **Fixture mode only recognises the three example invoices** and the simulation lines above.
 - **The evidence checks are mechanical.** They catch missing quotes and obvious mismatches, but
   the reviewer is still responsible for the final values.

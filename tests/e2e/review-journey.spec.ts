@@ -99,3 +99,18 @@ test("queue filters by status and a member cannot export", async ({ page }) => {
     await expect(statusBadge).toHaveAttribute("data-status", "approved");
   }
 });
+
+test("signs in with email and password, and shows a clear error for a wrong password", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByTestId("sign-in-email").fill("north.reviewer@demo.test");
+  await page.getByTestId("sign-in-password").fill("wrong-password");
+  await page.getByTestId("sign-in-submit").click();
+  await expect(page.getByText("The email or password is incorrect.")).toBeVisible();
+
+  await page.getByTestId("sign-in-password").fill("demo-password");
+  await page.getByTestId("sign-in-submit").click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId("current-identity")).toContainText("Rami North");
+});

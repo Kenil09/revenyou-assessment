@@ -5,7 +5,7 @@ import {
   parseJsonRequestBody,
 } from "@/lib/http/route-handler";
 import { createRequestScopedSupabase } from "@/lib/supabase/request-scoped-client";
-import { getCurrentActor } from "@/modules/access";
+import { signInWithEmailAndPassword } from "@/modules/access";
 
 import { assertRequestIsSameOrigin } from "../../_shared/authenticate-api-request";
 
@@ -33,18 +33,21 @@ export const POST = handleApiRequest("demoLogin", async (incomingRequest, reques
   }
 
   const requestScopedSupabase = createRequestScopedSupabase(incomingRequest);
-  const signInResult = await requestScopedSupabase.userDatabaseClient.auth.signInWithPassword({
-    email: selectedIdentity.emailAddress,
+  const currentActor = await signInWithEmailAndPassword(requestScopedSupabase.userDatabaseClient, {
+    emailAddress: selectedIdentity.emailAddress,
     password: seededDemoPassword,
+  }).catch((signInError: unknown) => {
+    if (
+      signInError instanceof ApplicationError &&
+      signInError.errorCode === "INVALID_CREDENTIALS"
+    ) {
+      throw new ApplicationError("INVALID_CREDENTIALS", {
+        message: "Demo sign-in failed. Run `pnpm db:reset` to seed the demo accounts.",
+        cause: signInError,
+      });
+    }
+    throw signInError;
   });
-  if (signInResult.error !== null) {
-    throw new ApplicationError("UNAUTHENTICATED", {
-      message: "Demo sign-in failed. Did you run `pnpm db:reset` to seed the demo accounts?",
-      cause: signInResult.error,
-    });
-  }
-
-  const currentActor = await getCurrentActor(requestScopedSupabase.userDatabaseClient);
   const responseData: DemoLoginResponseData = {
     displayName: currentActor.displayName,
     workspaceName: currentActor.workspaceName,

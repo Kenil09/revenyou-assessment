@@ -18,7 +18,11 @@ export async function loadPageActor(): Promise<{
     const currentActor = await getCurrentActor(userDatabaseClient);
     return { currentActor, userDatabaseClient };
   } catch (actorError) {
-    if (actorError instanceof ApplicationError && actorError.errorCode === "UNAUTHENTICATED") {
+    const isSignedOutOrWithoutWorkspace =
+      actorError instanceof ApplicationError &&
+      (actorError.errorCode === "UNAUTHENTICATED" ||
+        actorError.errorCode === "ACCOUNT_HAS_NO_WORKSPACE");
+    if (isSignedOutOrWithoutWorkspace) {
       redirect("/login");
     }
     throw actorError;

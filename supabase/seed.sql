@@ -71,10 +71,8 @@ select
 from auth.users as demo_user
 where demo_user.email like '%@demo.test';
 
-insert into public.user_profiles (user_id, display_name, email_address)
-select demo_user.id, demo_user.raw_user_meta_data ->> 'display_name', demo_user.email
-from auth.users as demo_user
-where demo_user.email like '%@demo.test';
+-- Profiles are created by the `create_profile_after_auth_user_insert` trigger, using the
+-- display_name in each user's metadata above.
 
 insert into public.workspace_memberships (user_id, workspace_id, workspace_role) values
   ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'member'),

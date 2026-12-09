@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormDatePicker } from "./form-date-picker";
 import { FormFieldLabel } from "./form-field-label";
 
-export type FormInputType = "text" | "textarea" | "date" | "file";
+export type FormInputType = "text" | "email" | "password" | "textarea" | "date" | "file";
 
 type FormInputProps<FormValues extends FieldValues> = {
   name: Path<FormValues>;
@@ -21,6 +21,8 @@ type FormInputProps<FormValues extends FieldValues> = {
   helperText?: string;
   /** For text inputs, e.g. "decimal" to show a numeric keypad on phones. */
   inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
+  /** Browser autofill hint, e.g. "email" or "current-password". */
+  autoComplete?: HTMLInputElement["autocomplete"];
   /** For textareas. */
   rowCount?: number;
   /** For file inputs, e.g. ".txt,text/plain". */
@@ -42,6 +44,7 @@ export function FormInput<FormValues extends FieldValues>({
   placeholder,
   helperText,
   inputMode,
+  autoComplete,
   rowCount = 4,
   acceptedFileTypes,
   testId,
@@ -74,12 +77,14 @@ export function FormInput<FormValues extends FieldValues>({
         />
       ) : null}
 
-      {type === "text" ? (
+      {type === "text" || type === "email" || type === "password" ? (
         <Input
           {...sharedControlProps}
           {...register(name)}
+          type={type}
           placeholder={placeholder}
           inputMode={inputMode}
+          autoComplete={autoComplete}
           className="mt-1 h-9"
         />
       ) : null}

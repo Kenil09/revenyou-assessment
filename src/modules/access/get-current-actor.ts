@@ -45,9 +45,8 @@ export async function getCurrentActor(
   const membershipRow = membershipResult.data;
   const profileRow = profileResult.data;
   if (membershipRow === null || profileRow === null) {
-    throw new ApplicationError("UNAUTHENTICATED", {
-      message: "This account is not a member of any workspace.",
-    });
+    // Signed in, but no access to anything until someone assigns a workspace and role.
+    throw new ApplicationError("ACCOUNT_HAS_NO_WORKSPACE");
   }
 
   return {
