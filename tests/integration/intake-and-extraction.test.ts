@@ -12,6 +12,7 @@ import {
   createUniqueInvoiceText,
   getExampleSourceText,
   loadItemReviewViewAs,
+  postDecisionAs,
   submitInvoiceAs,
 } from "./support/invoice-test-actions";
 
@@ -69,6 +70,39 @@ describe("intake and fixture extraction", () => {
     expect(reviewView.auditEvents.map((auditEvent) => auditEvent.eventType)).not.toContain(
       "item_approved",
     );
+  });
+
+  it("Ambiguous due date (03/04/2027): the guessed date is left blank for the reviewer", async () => {
+    const submission = await submitInvoiceAs(
+      "north-member",
+      getExampleSourceText("north-ambiguous-due-date"),
+    );
+    expect(submission.itemStatus).toBe("needs_review");
+
+    const reviewView = await loadItemReviewViewAs("north-reviewer", submission.invoiceItemId);
+    expect(reviewView.currentProposal?.storedProposal.due_date).toEqual({
+      proposed_value: null,
+      evidence_excerpt: "Due: 03/04/2027",
+      evidence_status: "verified",
+      warning_codes: ["due_date_left_blank"],
+    });
+    // The model's raw guess is still visible for traceability, but it is not proposed.
+    expect(reviewView.extractionAttempts[0]?.rawProviderResponseExcerpt).toContain("2027-04-03");
+
+    const decisionResult = await postDecisionAs("north-reviewer", submission.invoiceItemId, {
+      decision: "approved",
+      expectedItemVersion: submission.itemVersion,
+      finalFieldValues: {
+        supplier_name: "Delta Fasteners LLC",
+        invoice_reference: "DF-88/B",
+        currency_code: "AED",
+        total_payable_minor_units: 94500,
+        due_date: "2027-03-04",
+      },
+    });
+    expect(decisionResult.httpStatus).toBe(200);
+    const approvedView = await loadItemReviewViewAs("north-reviewer", submission.invoiceItemId);
+    expect(approvedView.savedDecision?.approvedRecord?.dueDate).toBe("2027-03-04");
   });
 
   it("rejects empty input with a clear error", async () => {

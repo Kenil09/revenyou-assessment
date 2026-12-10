@@ -8,6 +8,7 @@ import { providerExtractionResponseSchema } from "@/shared/provider-extraction-c
 
 import {
   attachEvidenceToProposedValue,
+  confirmProposedDueDate,
   findTextValueWarnings,
   findTotalPayableWarnings,
 } from "./extraction.helpers";
@@ -117,7 +118,7 @@ export function validateProviderResponseAgainstSource(
         currencyCode,
       ),
     },
-    due_date: { ...dueDateField, warning_codes: findTextValueWarnings(dueDateField) },
+    due_date: confirmProposedDueDate(dueDateField),
   };
 
   return { isValidProposal: true, storedProposal };

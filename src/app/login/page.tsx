@@ -28,10 +28,6 @@ export default function LoginPage() {
         <h2 id="email-sign-in-heading" className="font-semibold text-slate-900">
           Email and password
         </h2>
-        <p className="mt-1 mb-4 text-sm text-slate-600">
-          For any account in Supabase Auth, including ones you create in Supabase Studio. A new
-          account also needs a workspace and role before it can sign in (see the README).
-        </p>
         <EmailPasswordSignInForm />
       </section>
     </div>

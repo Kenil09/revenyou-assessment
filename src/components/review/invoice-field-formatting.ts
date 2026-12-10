@@ -9,6 +9,8 @@ export const proposalWarningLabels: Record<ProposalWarningCode, string> = {
   value_not_found_in_excerpt: "Value does not appear in its excerpt — check it",
   amount_does_not_match_excerpt: "Amount does not match the excerpt — check minor units",
   unknown_currency_minor_units: "Unknown currency: minor units assumed to be 2 decimals",
+  due_date_left_blank:
+    "The invoice's date is ambiguous or couldn't be confirmed, so it was left blank. Enter it from the source.",
 };
 
 /** Human-readable value of one field; null shows as an em dash. */

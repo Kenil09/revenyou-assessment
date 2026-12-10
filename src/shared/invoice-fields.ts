@@ -113,6 +113,7 @@ export const proposalWarningCodes = [
   "value_not_found_in_excerpt",
   "amount_does_not_match_excerpt",
   "unknown_currency_minor_units",
+  "due_date_left_blank",
 ] as const;
 export type ProposalWarningCode = (typeof proposalWarningCodes)[number];
 

@@ -69,6 +69,24 @@ export const knownFixtureDocuments: readonly FixtureDocument[] = [
       due_date: { value: "2027-01-22", excerpt: "Due: 2027-01-22" },
     }),
   },
+  {
+    fixtureName: "north-ambiguous-due-date",
+    sourceText: [
+      "Supplier: Delta Fasteners LLC",
+      "Invoice: DF-88/B",
+      "Total payable: AED 945.00",
+      "Due: 03/04/2027",
+    ].join("\n"),
+    // Mirrors what the live model did with this text: it guessed day-first. The server
+    // can't confirm the date (3 April or 4 March?), so the due date is left blank.
+    rawResponseText: serializeProviderResponse({
+      supplier_name: { value: "Delta Fasteners LLC", excerpt: "Supplier: Delta Fasteners LLC" },
+      invoice_reference: { value: "DF-88/B", excerpt: "Invoice: DF-88/B" },
+      currency_code: { value: "AED", excerpt: "Total payable: AED 945.00" },
+      total_payable_minor_units: { value: 94500, excerpt: "Total payable: AED 945.00" },
+      due_date: { value: "2027-04-03", excerpt: "Due: 03/04/2027" },
+    }),
+  },
 ];
 
 /**

@@ -114,3 +114,31 @@ test("signs in with email and password, and shows a clear error for a wrong pass
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByTestId("current-identity")).toContainText("Rami North");
 });
+
+test("an ambiguous due date is not prefilled: the reviewer's date picker starts empty", async ({
+  page,
+}) => {
+  await signInAs(page, "north-member");
+  await page
+    .getByLabel("Invoice text")
+    .fill(
+      [
+        "Supplier: Delta Fasteners LLC",
+        "Invoice: DF-88/B",
+        "Total payable: AED 945.00",
+        "Due: 03/04/2027",
+      ].join("\n"),
+    );
+  await page.getByTestId("submit-invoice").click();
+  await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/);
+  const itemUrl = page.url();
+
+  await signInAs(page, "north-reviewer");
+  await page.goto(itemUrl);
+  await expect(page.getByTestId("proposal-due_date")).toContainText("left blank");
+  const dueDatePicker = page.getByTestId("review-field-dueDate");
+  await expect(dueDatePicker).toHaveAttribute("data-value", "");
+  await expect(dueDatePicker).toContainText("No due date");
+  // The other required fields are still filled, so the reviewer only adds the date.
+  await expect(page.getByTestId("review-field-invoiceReference")).toHaveValue("DF-88/B");
+});
